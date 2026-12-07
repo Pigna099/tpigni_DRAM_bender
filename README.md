@@ -85,7 +85,11 @@ the duration limit. To change that limit, use `--duration-limit-ms` or
 To enable the fixed FT200 controller monitor, pass a JSON configuration with
 `--temperature-config temperature.warm-50c.json`. Its `dram_target` is also
 used as the recorded temperature label, so the target is specified only once.
-The `run_dram_test.sh` launcher asks whether to pulse the liquid pump
+The launcher is versioned as `local/run_dram_test.sh`; copy it to
+`/home/tpigni/run_dram_test.sh` to use it. Its pattern menu has options 6-9
+(0x55/0xAA patterns, paper patterns 2-5) and its last prompt sets the aggressor
+row-open time (`--taggon`; steps 3 = 97.5 ns ACT to PRE, default 37.5 ns).
+It asks whether to pulse the liquid pump
 automatically when needed or keep it running continuously; automatic pulsing
 is the default. Direct JSON configurations can set `pump_pulsing` to `false`
 to keep the pump on continuously.
