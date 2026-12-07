@@ -147,6 +147,23 @@ class TemperatureTests(unittest.TestCase):
         self.assertTrue(monitor.pump_on)
         self.assertEqual(liquid.targets, [-50])
 
+    def test_disabling_pulsing_keeps_pump_continuously_on(self):
+        monitor, _, liquid = self._pulsed_monitor(pump_pulsing=False)
+        monitor.control_pump(-11.5, -25, 30)
+        self.assertFalse(monitor.pulsed)
+        self.assertTrue(monitor.pump_on)
+        self.assertEqual(liquid.targets, [-50])
+
+        monitor.pump_on = False
+        monitor.control_pump(-8.0, -25, 60)
+        self.assertTrue(monitor.pump_on)
+        self.assertEqual(liquid.targets, [-50, -50])
+
+    def test_rejects_non_boolean_pump_pulsing_setting(self):
+        with self.assertRaisesRegex(ValueError, "pump_pulsing"):
+            TemperatureMonitor(FakeController(), FakeController(),
+                               TemperatureConfig(-10, -50, pump_pulsing=1))
+
     def test_leaving_pulsed_regime_restores_pump_immediately(self):
         monitor, _, liquid = self._pulsed_monitor()
         monitor.control_pump(-11.5, -25, 30)

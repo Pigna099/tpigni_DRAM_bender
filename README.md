@@ -85,6 +85,10 @@ the duration limit. To change that limit, use `--duration-limit-ms` or
 To enable the fixed FT200 controller monitor, pass a JSON configuration with
 `--temperature-config temperature.warm-50c.json`. Its `dram_target` is also
 used as the recorded temperature label, so the target is specified only once.
+The `run_dram_test.sh` launcher asks whether to pulse the liquid pump
+automatically when needed or keep it running continuously; automatic pulsing
+is the default. Direct JSON configurations can set `pump_pulsing` to `false`
+to keep the pump on continuously.
 The monitor uses the vendored FT200 implementation in
 `characterization/ft200/ft200.py`, opens device IDs 0 and 1 at addresses 2
 and 1, and restores both controllers to `safe_target` when the run exits. The

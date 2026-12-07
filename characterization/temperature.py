@@ -37,6 +37,7 @@ class TemperatureConfig:
     # "pi": PI controller with a time-proportional pump (default).
     # "bangbang": switch on pump_band_high / pump_band_low.
     pump_mode: str = "pi"
+    pump_pulsing: bool = True
     # PI mode. The PI output is a duty in [0, 1] applied over one window:
     # the pump is on for duty * window seconds at the start of each window.
     # pump_kp is duty per C of error, pump_ki is duty per C per second.
@@ -96,6 +97,8 @@ def validate_config(config):
         raise ValueError("pump temperature bands must be positive")
     if config.pump_mode not in ("pi", "bangbang"):
         raise ValueError("pump_mode must be 'pi' or 'bangbang'")
+    if not isinstance(config.pump_pulsing, bool):
+        raise ValueError("pump_pulsing must be a boolean")
     if config.pump_kp < 0 or config.pump_ki < 0:
         raise ValueError("pump_kp and pump_ki must not be negative")
     if not 0 <= config.pump_duty_initial <= 1:
@@ -200,6 +203,12 @@ class TemperatureMonitor:
         lasts at least ``pump_min_seconds``.
         """
         if self.monitor_only or self.liquid_controller is None or liquid is None:
+            return
+        if not self.config.pump_pulsing:
+            self.pulsed = False
+            self._reset_pi()
+            if not self.pump_on:
+                self._set_pump(True, now, "continuous pump selected")
             return
         self._update_regime(liquid)
         if not self.pulsed:
